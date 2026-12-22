@@ -1,10 +1,11 @@
 extension Config {
 	struct Cover: Decodable {
-		let remoteEntityId: String
+		let remoteEntityId: String?
 		let entries: [String: CoverItem]
 
 		struct CoverItem: Decodable {
-			let remoteDevice: String
+			let remoteDevice: String?
+			let control: CoverControl?
 			let deviceClass: Wiring.Mqtt.Cover.DeviceClass?
 			private let openDuration: TimeInterval
 			var openSmallDuration: Double { _openSmallDuration?.seconds ?? (openDuration.seconds / 100) }
@@ -18,6 +19,7 @@ extension Config {
 
 			enum CodingKeys: String, CodingKey {
 				case remoteDevice
+				case control
 				case deviceClass
 				case openDuration
 				case _openSmallDuration = "openSmallDuration"

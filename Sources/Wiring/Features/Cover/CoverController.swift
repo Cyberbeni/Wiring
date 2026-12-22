@@ -1,8 +1,7 @@
 actor CoverController {
 	private let name: String
 	private let baseTopic: String
-	private let remoteEntityId: String
-	private let remoteDevice: String
+	private let control: CoverControl
 	private let deviceClass: Wiring.Mqtt.Cover.DeviceClass?
 	private let openSmallDuration: Double
 	private let openLargeDuration: Double
@@ -48,8 +47,7 @@ actor CoverController {
 	init(
 		name: String,
 		baseTopic: String,
-		remoteEntityId: String,
-		remoteDevice: String,
+		control: CoverControl,
 		deviceClass: Wiring.Mqtt.Cover.DeviceClass?,
 		openSmallDuration: Double,
 		openLargeDuration: Double,
@@ -63,8 +61,7 @@ actor CoverController {
 	) {
 		self.name = name
 		self.baseTopic = baseTopic
-		self.remoteEntityId = remoteEntityId
-		self.remoteDevice = remoteDevice
+		self.control = control
 		self.deviceClass = deviceClass
 		self.openSmallDuration = openSmallDuration
 		self.openLargeDuration = openLargeDuration
@@ -247,14 +244,22 @@ actor CoverController {
 	}
 
 	private func sendCommand(_ command: HomeAssistantWebSocket.Api.Remote.SendCommand.ServiceData.Command) {
-		Task { [homeAssistantWebSocket, remoteDevice, remoteEntityId] in
-			await homeAssistantWebSocket.callService(HomeAssistantWebSocket.Api.Remote.SendCommand(
-				serviceData: .init(
-					device: remoteDevice,
-					command: command,
-				),
-				entityId: remoteEntityId,
-			))
+		Task { [homeAssistantWebSocket, control] in
+			switch control {
+			case let .homeAssistantRemote(remote):
+				await homeAssistantWebSocket.callService(HomeAssistantWebSocket.Api.Remote.SendCommand(
+					serviceData: .init(
+						device: remote.device,
+						command: command,
+					),
+					entityId: remote.entityId,
+				))
+			case let .homeAssistantCover(cover):
+				await homeAssistantWebSocket.callService(HomeAssistantWebSocket.Api.Cover.SendCommand(
+					entityId: cover.entityId,
+					command: .init(command),
+				))
+			}
 		}
 	}
 }

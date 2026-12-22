@@ -39,11 +39,22 @@ extension App {
 				targetPosition: 0,
 				controlTriggeDate: nil,
 			)
+			let control: CoverControl
+			if let configControl = config.control {
+				control = configControl
+			} else if
+				let entityId = coverConfig.remoteEntityId,
+				let device = config.remoteDevice
+			{
+				control = .homeAssistantRemote(.init(entityId: entityId, device: device))
+			} else {
+				Log.warning("No control set up for cover '\(name)'")
+				continue
+			}
 			coverControllers.append(CoverController(
 				name: name,
 				baseTopic: mqttConfig.baseTopic,
-				remoteEntityId: coverConfig.remoteEntityId,
-				remoteDevice: config.remoteDevice,
+				control: control,
 				deviceClass: config.deviceClass,
 				openSmallDuration: config.openSmallDuration,
 				openLargeDuration: config.openLargeDuration,

@@ -3,5 +3,5 @@ extension HomeAssistantWebSocket {
 }
 
 protocol DictionaryEncodable {
-	func asDictionary() -> [String: String]
+	func asDictionary() -> [String: String]?
 }

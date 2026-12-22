@@ -87,7 +87,7 @@ extension HomeAssistantWebSocket.Message {
 		let id: ID
 		let domain: String
 		let service: String
-		let serviceData: [String: String]
+		let serviceData: [String: String]?
 		let target: Target
 
 		struct Target: Codable {

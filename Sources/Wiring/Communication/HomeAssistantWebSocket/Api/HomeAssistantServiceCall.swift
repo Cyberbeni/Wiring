@@ -6,3 +6,7 @@ protocol HomeAssistantServiceCall {
 	var serviceData: ServiceData { get }
 	var entityId: String { get }
 }
+
+struct EmptyServiceData: DictionaryEncodable {
+	func asDictionary() -> [String: String]? { nil }
+}
